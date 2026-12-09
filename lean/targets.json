@@ -24,6 +24,30 @@
           "value": "定理 1(c) 给出的最优坐标查询次数上界与词长无关。最终恒定性断言，对每个固定语言，只要词长充分大，最优查询次数就始终等于同一个整数。"
         }
       },
+      "review": {
+        "boundary_cases": "Exponent zero and the dimensions of empty exponent sets are preserved. The depth is zero for an empty slice and for a singleton slice. All tail lengths are positive and include the threshold.",
+        "correspondence": {
+          "conclusion": "Each such language admits a positive threshold and a single natural depth that is achieved and is minimal at each length from that threshold onward.",
+          "correspondence": "A complete path's list length is the number of queried nodes. The recognition clauses require coverage and correctness for the length promise. The two conditions in IsLeast give attainment and the lower bound, including the zero minimum in an empty slice.",
+          "definitions": "A word in L(n) is represented by n ordered letter coordinates with a language-membership proof. A deterministic tree below the unique root edge queries these coordinates and labels each terminal by a promised word.",
+          "hypotheses": "The alphabet is finite and has at least two letters, the language is downward closed under scattered deletion, and the exact Hom and Het exponent sets are finite.",
+          "reviewer": "site-review-911McTqP1l3qoxBiLxqfQlt0Kbb7lNBobR-GnAakXeY",
+          "scope": "The whole of Question 3 is registered in its affirmative direction. Case (c) includes both C4 and C5. The neighboring membership question and the case (b) questions have separate scopes.",
+          "source_statement": "Hussain, arXiv:2611.27454v1, §6 Question 3, printed and PDF p. 19, asks whether the minimum deterministic recognition depth is eventually constant in the situation of Theorem 1(c)."
+        },
+        "dependencies": "The frozen target imports Mathlib only. The candidate uses TrureTuring's HussainRecognitionDepth.result at the fixed revision and proves equivalence of the two feasible-budget predicates before transporting the attained minimum.",
+        "domains": "Alphabets range over finite types of size at least two, languages are sets of finite lists, coordinate indices are Fin n, and exponents, depths and length thresholds are natural numbers.",
+        "evidence": {
+          "audit_sha256": "8384caf9e656338b019e404b527057eef521bafd7b4251764f63f0bce128e76a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b6551f295c54c4ddbc1f26f9bab30eded4edba354d48266402f59da5d6328df6"
+        },
+        "nonvacuity": "Any nonempty promise admits a recognizer querying every coordinate. Binary languages consisting of repetitions of one letter satisfy case (c) and have a nonempty slice at every positive length.",
+        "preparer": "site-publication-cbb93ba8f09a0771fc52216f76780038284e0659",
+        "reviewer": "site-review-911McTqP1l3qoxBiLxqfQlt0Kbb7lNBobR-GnAakXeY",
+        "source_sha256": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774",
+        "target_digest": "c6860fdfa2f3c37ba2fd90450bc22bfbfc605e2a2db56fd55e2fd2829cf03f6d"
+      },
       "source": {
         "authors": [
           "Shahid Hussain"
@@ -34,7 +58,7 @@
         "revision": "cbb93ba8f09a0771fc52216f76780038284e0659",
         "sha256": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "c6860fdfa2f3c37ba2fd90450bc22bfbfc605e2a2db56fd55e2fd2829cf03f6d"
     }
   }
