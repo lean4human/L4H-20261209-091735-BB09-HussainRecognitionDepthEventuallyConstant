@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The inequality includes the two-letter case. The ambient alphabet can contain letters that never occur in the language.",
+      "clause": "finite-alphabet",
+      "conclusion": "Each pair of alphabet and language satisfying the hypotheses must have witnesses for eventual equality.",
+      "definitions": "The type Alphabet represents the letters of Sigma. Lists give all finite words, including the empty list.",
+      "dependencies": "The alphabet and word conventions are stated in §2 on p. 2 and repeated in the statement of Theorem 1 on p. 6.",
+      "hypotheses": "The Fintype instance gives finiteness and the cardinality inequality requires at least two available letters.",
+      "nonvacuity": "Bool supplies a two-letter alphabet, and the set of all lists consisting solely of false is an admissible infinite language.",
+      "quantifiers": "For every alphabet carrying a Fintype instance and every set of lists over that alphabet, the remaining hypotheses imply the conclusion.",
+      "scope_and_credit": "Hussain fixes the ambient alphabet size k ≥ 2. The target ranges over every such k as in the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Deleting every letter yields the empty word. Deleting no letters leaves the original word, and an empty language is closed vacuously.",
+      "clause": "scattered-subword-closure",
+      "conclusion": "The Lean implication gives membership of the retained subword, so the eligible languages are exactly those closed under scattered deletion.",
+      "definitions": "List.Sublist holds when the first list can be obtained from the second by deleting entries in place and keeping the others in their original order.",
+      "dependencies": "Definition 1 and its equivalent deletion formulation occur in §2 on pp. 2–3. The Lean premise uses Mathlib's list sublist relation.",
+      "hypotheses": "The SubwordClosed premise conditions the eventual-constancy conclusion on the downward-closure requirement of Definition 1.",
+      "nonvacuity": "The language of repetitions of one fixed letter is closed because every scattered subword is another repetition of that letter.",
+      "quantifiers": "For every pair of words over the alphabet, membership of the larger word implies membership of its scattered subword.",
+      "scope_and_credit": "Hussain studies scattered subwords. In particular closure permits deletion of an internal coordinate in the later TrureTuring theorem.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At exponent zero the Hom pattern is the one-letter word b and the Het pattern is the empty word. Empty exponent sets satisfy the finiteness premises.",
+      "clause": "finite-hom-and-het",
+      "conclusion": "The two finiteness premises restrict the claim to Theorem 1(c) for all finite and infinite languages that meet those conditions.",
+      "definitions": "Replicate forms a power of a letter. The first set uses a single different letter between equal blocks and the second uses equal-length blocks with different letters.",
+      "dependencies": "Definitions 9 and 10 and Remark 2 on p. 6 specify the sets. Theorem 1(c) on p. 7 applies when both dimensions are finite.",
+      "hypotheses": "Both exact exponent sets must be finite. By Definitions 9 and 10, this is equivalent to both dimensions being finite, including the empty-set convention.",
+      "nonvacuity": "Over Bool the repetitions of false allow only exponent zero for either pattern. This gives an infinite language in case (c).",
+      "quantifiers": "Each set ranges over all natural exponents. Membership is witnessed by some pair of distinct alphabet letters, which may depend on the exponent.",
+      "scope_and_credit": "Hussain defines the dimensions and proves a uniform bound in this case. The frozen Lean target uses only their finiteness.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The paper numbers positions from one. Fin n numbers them from zero with the same ordered coordinates, and the slice can be empty at positive n.",
+      "clause": "length-promise-and-query",
+      "conclusion": "The readout returns the promise word's letter at the selected coordinate, and identifying an input means returning that entire promised word.",
+      "definitions": "Functions Fin n → Alphabet encode the words of length n in coordinate order. List.ofFn gives the corresponding list and the subtype requires its membership in language.",
+      "dependencies": "On p. 3, §2 defines L(n) and the coordinate attributes before Definition 3. List.ofFn provides the finite coordinate enumeration.",
+      "hypotheses": "The target imposes 1 ≤ N and n ≥ N, placing every evaluated n in the positive-length domain of §2.",
+      "nonvacuity": "For repetitions of a fixed letter the slice is a singleton at every positive length, so the recognition problem has an input at every length in the tail.",
+      "quantifiers": "At each length in the conclusion, inputs range over every word of that length lying in the language, and each coordinate of the word is allowed as a query.",
+      "scope_and_credit": "Hussain defines recognition on the promise L(n). Question 4 uses membership on all words of length n and has a separate topic.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A terminal constructor is allowed at the first node below the root and gives zero queries. A query has at least one child because it is an internal node.",
+      "clause": "deterministic-tree",
+      "conclusion": "Prefixing the unlabeled root edge recovers the paper's deterministic tree. Dropping that edge recovers the Lean tree representation.",
+      "definitions": "The Lean tree starts at the child of the unique unlabeled root edge. A query indexes children by distinct letters in the indicated subtype, and terminal creates a leaf.",
+      "dependencies": "Definitions 3 and 4 on p. 3 give the finite rooted trees and the deterministic restriction. The promise and path definitions supply the state and query types.",
+      "hypotheses": "The alphabet is finite, so every branching set is finite. Structural induction with finite branching gives a finite tree, as required in Definition 3.",
+      "nonvacuity": "When the slice has one word, a single terminal with that word gives a valid deterministic tree of depth zero.",
+      "quantifiers": "Each internal node chooses one query coordinate and specifies a child for each letter in a nonempty subset of the alphabet.",
+      "scope_and_credit": "The tree follows Hussain's definitions. The Target attribution credits the adapter's TrureTuring source at the fixed Apache-2.0 revision.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An immediate terminal gives the empty path, which is compatible with every input. If a query repeats, compatibility checks each occurrence of that coordinate.",
+      "clause": "compatible-correct-recognition",
+      "conclusion": "The output is the original word as an element of the same promise type. Coverage and correctness imply exact identification.",
+      "definitions": "CompletePath records one coordinate-answer pair at every query along a root-to-leaf traversal. Compatible requires agreement with the input at every recorded pair.",
+      "dependencies": "Definitions 5 and 6 on pp. 3–4 give complete paths and both recognition conditions. The Lean coordinate readout supplies the letter tests.",
+      "hypotheses": "The terminal label has the promise type, so each actual leaf carries a member of the slice. The trees used by FeasibleDepth must satisfy both recognition clauses.",
+      "nonvacuity": "Querying all n coordinates distinguishes every promised word when the slice is nonempty. Its full transcript determines the valid leaf label.",
+      "quantifiers": "For each promised word at least one compatible complete path must exist, and every path compatible with that word must end with its label.",
+      "scope_and_credit": "These are Hussain's path and recognition conditions. Both are preserved in both directions by the candidate's tree and path correspondence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The root and terminal nodes do not appear as query pairs. Both empty slices and one-word slices have depth zero, by the convention and the single-leaf tree respectively.",
+      "clause": "depth-and-empty-slice",
+      "conclusion": "Taking the least feasible budget gives the minimum tree depth. In the empty slice every natural budget is feasible, so the minimum is zero.",
+      "definitions": "Each pair in the path list counts one query node. DepthLE bounds the maximum of these lengths, and FeasibleDepth collects budgets supporting a correct tree or an empty promise.",
+      "dependencies": "Definition 8 on p. 4 specifies the maximum on all complete paths and the zero convention when the slice is empty.",
+      "hypotheses": "For a nonempty slice the empty disjunct is impossible, so feasibility requires a tree with both the depth bound and recognition property.",
+      "nonvacuity": "For a nonempty slice a tree querying the n coordinates always gives a feasible budget. For an empty slice feasibility holds at budget zero.",
+      "quantifiers": "For an actual recognizing tree, each complete path must have length at most the budget, including paths compatible with no promised input.",
+      "scope_and_credit": "Hussain's exact deterministic recognition depth is the minimum here. TrureTuring's recognitionDepth computes that same minimum via Nat.find.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The universal condition includes n = N. If the language is finite, sufficiently long slices are empty, so d = 0 is allowed and attained.",
+      "clause": "eventual-constant-minimum",
+      "conclusion": "The registered positive proposition says each exact minimum on the tail equals the same d, giving the affirmative direction of Question 3.",
+      "definitions": "IsLeast means d is in the feasible budget set and d is at most every element of that set. These two requirements make d precisely the attained minimum.",
+      "dependencies": "Question 3 in §6 p. 19 supplies the tail equality. Theorem 1(c) pp. 6–7 supplies the hypotheses and the uniform bound.",
+      "hypotheses": "The tail begins at a positive natural length. Its lengths share the alphabet, closure and finite-dimension hypotheses of case (c).",
+      "nonvacuity": "An infinite admissible instance is the single-letter repetition language inside a binary alphabet. Each positive slice is recognized with depth zero.",
+      "quantifiers": "For each alphabet and admissible language, one pair N and d works for every natural n at least N. Thus d is independent of n on that tail.",
+      "scope_and_credit": "Shahid Hussain posed the open question. The fixed TrureTuring declaration HussainRecognitionDepth.result proves the complete positive statement.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b6551f295c54c4ddbc1f26f9bab30eded4edba354d48266402f59da5d6328df6",
+  "repository": "lean4human/L4H-20261209-091735-BB09-HussainRecognitionDepthEventuallyConstant",
+  "reviewer_operation": "site-review-911McTqP1l3qoxBiLxqfQlt0Kbb7lNBobR-GnAakXeY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen source expands Question 3 with the hypotheses of Theorem 1(c) and the definitions in §2 and §3. Every finite alphabet with at least two letters and every scattered-subword-closed language with finite Hom and Het is included. Fin n and List.ofFn express the positive-length promise and coordinate queries. The finite deterministic tree below the unlabeled root edge, path coverage, correctness, and the maximum over all complete paths agree with Definitions 3–6 and 8. The empty slice gives a least budget of zero. The final IsLeast statement expresses the same exact constant depth at every n ≥ N with N ≥ 1, so it covers both classes C4 and C5. Hussain's theorem provides the uniform bound and his §6 asks the strictly stronger tail-equality question. The affirmative resolution is credited separately to the fixed TrureTuring declaration.",
+  "source_digest": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774",
+  "target_id": "proposition"
+}
