@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-091735-BB09-HussainRecognitionDepthEventuallyConstant",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\Sigma$ be a finite alphabet with at least two letters, and let $L\\subseteq\\Sigma^*$ be closed under scattered subwords. Assume that $\\operatorname{Hom}(L)$ and $\\operatorname{Het}(L)$ are finite. For $n\\ge 1$ let $h^{\\mathrm{rd}}_L(n)$ be the minimum deterministic decision-tree depth for identifying a word promised to lie in $L(n)=L\\cap\\Sigma^n$.\n\nIs it true that for every such $\\Sigma$ and $L$ there exist integers $N\\ge 1$ and $d\\ge 0$ such that $h^{\\mathrm{rd}}_L(n)=d$ for every $n\\ge N$?",
+          "title": "Eventual constancy of deterministic recognition depth (Hussain Question 3)",
+          "value": "Theorem 1(c) bounds the optimal number of coordinate queries uniformly in the input length. Eventual constancy says that for each fixed language the exact optimum takes a single value at all sufficiently large lengths."
+        },
+        "zh": {
+          "statement": "设 $\\Sigma$ 是至少含两个字母的有限字母表，$L\\subseteq\\Sigma^*$ 是对散布子词封闭的语言。假设 $\\operatorname{Hom}(L)$ 和 $\\operatorname{Het}(L)$ 都有限。对 $n\\ge 1$，记 $h^{\\mathrm{rd}}_L(n)$ 为识别一个已知属于 $L(n)=L\\cap\\Sigma^n$ 的词所需的最小确定性决策树深度。\n\n对每个这样的 $\\Sigma$ 和 $L$，是否存在整数 $N\\ge 1$ 和 $d\\ge 0$，使所有 $n\\ge N$ 都满足 $h^{\\mathrm{rd}}_L(n)=d$？",
+          "title": "确定性识别深度的最终恒定性（Hussain 问题 3）",
+          "value": "定理 1(c) 给出的最优坐标查询次数上界与词长无关。最终恒定性断言，对每个固定语言，只要词长充分大，最优查询次数就始终等于同一个整数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Shahid Hussain"
+        ],
+        "locator": "arXiv:2611.27454v1, §6 Question 3 (p. 19), with Theorem 1(c) (pp. 6–7). 第 19 页第 6 节问题 3，条件见第 6–7 页定理 1(c)。",
+        "path": "README.md",
+        "prior_credit": "Hussain asks Question 3 and proves a uniform bound in Theorem 1(c). TrureTuring proves eventual constancy in D5.S3.Observer.Budget.HussainRecognitionDepth.result at the cited revision.",
+        "revision": "cbb93ba8f09a0771fc52216f76780038284e0659",
+        "sha256": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774"
+      },
+      "state": "preparing",
+      "target_digest": "c6860fdfa2f3c37ba2fd90450bc22bfbfc605e2a2db56fd55e2fd2829cf03f6d"
+    }
+  }
 }
