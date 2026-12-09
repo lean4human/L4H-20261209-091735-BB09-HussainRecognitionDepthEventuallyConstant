@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\Sigma$ be a finite alphabet with at least two letters, and let $L\\subseteq\\Sigma^*$ be closed under scattered subwords.",
+      "id": "finite-alphabet",
+      "lean_fragment": "  ∀ (Alphabet : Type u) [Fintype Alphabet] (language : Set (List Alphabet)),\n    2 ≤ Fintype.card Alphabet → SubwordClosed language →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A scattered subword is obtained by deleting letters while preserving the order of the remaining letters.",
+      "id": "scattered-subword-closure",
+      "lean_fragment": "def HussainQuestionThree.SubwordClosed {Alphabet : Type u} (language : Set (List Alphabet)) : Prop :=\n  ∀ ⦃small large⦄, List.Sublist small large → large ∈ language → small ∈ language",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Finiteness of $\\operatorname{Hom}(L)$ and $\\operatorname{Het}(L)$ means that both exponent sets\n$$\n\\{e\\in\\mathbb{Z}_{\\ge 0}\\mid \\exists a,b\\in\\Sigma,\\ a\\ne b,\\ a^e b a^e\\in L\\},\n\\qquad\n\\{e\\in\\mathbb{Z}_{\\ge 0}\\mid \\exists a,b\\in\\Sigma,\\ a\\ne b,\\ a^e b^e\\in L\\}\n$$\nare finite. Each dimension is the maximum of its exponent set, with value zero when the set is empty.",
+      "id": "finite-hom-and-het",
+      "lean_fragment": "def HussainQuestionThree.HomExponents {Alphabet : Type u} (language : Set (List Alphabet)) : Set ℕ :=\n  {e | ∃ a b, a ≠ b ∧ (List.replicate e a ++ [b] ++ List.replicate e a) ∈ language}\n\ndef HussainQuestionThree.HetExponents {Alphabet : Type u} (language : Set (List Alphabet)) : Set ℕ :=\n  {e | ∃ a b, a ≠ b ∧ (List.replicate e a ++ List.replicate e b) ∈ language}\n\n/-- Hussain, §6 Question 3. A single depth is the attained minimum at each length on a tail. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (Alphabet : Type u) [Fintype Alphabet] (language : Set (List Alphabet)),\n    2 ≤ Fintype.card Alphabet → SubwordClosed language →\n    (HomExponents language).Finite → (HetExponents language).Finite →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $n\\ge 1$ let $h^{\\mathrm{rd}}_L(n)$ be the minimum deterministic decision-tree depth for identifying a word promised to lie in $L(n)=L\\cap\\Sigma^n$.",
+      "id": "length-promise-and-query",
+      "lean_fragment": "def HussainQuestionThree.Promise {Alphabet : Type u} (language : Set (List Alphabet)) (n : ℕ) :=\n  {word : Fin n → Alphabet // List.ofFn word ∈ language}\n\ndef HussainQuestionThree.coordinateReadout {Alphabet : Type u}\n    {language : Set (List Alphabet)} {n : ℕ} (i : Fin n) (word : Promise language n) : Alphabet :=\n  word.val i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nonempty $L(n)$, a deterministic decision tree has a single unlabeled edge leaving the root, queries one coordinate at each internal non-root node, and has distinct letter labels on the outgoing edges of that node.",
+      "id": "deterministic-tree",
+      "lean_fragment": "inductive HussainQuestionThree.Tree (Alphabet : Type u) (Query : Type v) (State : Type w)\n  | terminal (label : State)\n  | query (coordinate : Query) (letters : Set Alphabet) (present : letters.Nonempty)\n      (next : letters → Tree Alphabet Query State)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Leaves are labeled by words of $L(n)$. Every promised word has a compatible complete path, and every complete path compatible with that word ends at a leaf labeled by the word.",
+      "id": "compatible-correct-recognition",
+      "lean_fragment": "inductive HussainQuestionThree.CompletePath {Alphabet : Type u} {Query : Type v} {State : Type w} :\n    Tree Alphabet Query State → List (Query × Alphabet) → State → Prop\n  | terminal (label : State) : CompletePath (.terminal label) [] label\n  | step {coordinate : Query} {letters : Set Alphabet} {present : letters.Nonempty}\n      {next : letters → Tree Alphabet Query State} {tail : List (Query × Alphabet)}\n      {label : State} (answer : letters) (path : CompletePath (next answer) tail label) :\n      CompletePath (.query coordinate letters present next) ((coordinate, answer.val) :: tail) label\n\n/-- Compatibility requires every edge answer to agree with the input word. -/\ndef HussainQuestionThree.Compatible {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (state : State) (path : List (Query × Alphabet)) : Prop :=\n  ∀ edge ∈ path, readout edge.1 state = edge.2\n\n/-- The depth bound applies to every complete path. -/\ndef HussainQuestionThree.DepthLE {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (tree : Tree Alphabet Query State) (depth : ℕ) : Prop :=\n  ∀ ⦃path label⦄, CompletePath tree path label → path.length ≤ depth\n\n/-- Every input has a compatible complete path, and each such path identifies that input. -/\ndef HussainQuestionThree.Recognizes {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (tree : Tree Alphabet Query State) : Prop :=\n  (∀ state, ∃ path label, CompletePath tree path label ∧ Compatible readout state path) ∧\n  ∀ state path label, CompletePath tree path label → Compatible readout state path → label = state",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Tree depth is the maximum number of query nodes over all root-to-leaf paths. When $L(n)$ is empty, $h^{\\mathrm{rd}}_L(n)=0$.",
+      "id": "depth-and-empty-slice",
+      "lean_fragment": "def HussainQuestionThree.DepthLE {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (tree : Tree Alphabet Query State) (depth : ℕ) : Prop :=\n  ∀ ⦃path label⦄, CompletePath tree path label → path.length ≤ depth\n\n/-- Every input has a compatible complete path, and each such path identifies that input. -/\ndef HussainQuestionThree.Recognizes {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (tree : Tree Alphabet Query State) : Prop :=\n  (∀ state, ∃ path label, CompletePath tree path label ∧ Compatible readout state path) ∧\n  ∀ state path label, CompletePath tree path label → Compatible readout state path → label = state\n\n/-- All budgets are feasible when the promise is empty, giving minimum zero. -/\ndef HussainQuestionThree.FeasibleDepth {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (depth : ℕ) : Prop :=\n  IsEmpty State ∨ ∃ tree, DepthLE tree depth ∧ Recognizes readout tree",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it true that for every such $\\Sigma$ and $L$ there exist integers $N\\ge 1$ and $d\\ge 0$ such that $h^{\\mathrm{rd}}_L(n)=d$ for every $n\\ge N$?",
+      "id": "eventual-constant-minimum",
+      "lean_fragment": "    ∃ N d : ℕ, 1 ≤ N ∧ ∀ n ≥ N,\n      IsLeast {depth | FeasibleDepth (@coordinateReadout Alphabet language n) depth} d",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-cbb93ba8f09a0771fc52216f76780038284e0659",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition expresses tail constancy for the attained optimal budget. The later TrureTuring proof transfers a recognition protocol from one length to the next via deletion of a recoverable coordinate, then applies stabilization of a nonincreasing natural-valued sequence.",
+      "credit": "Shahid Hussain posed Question 3 and proved the uniform bound in arXiv:2611.27454v1, dated 20 November 2026. The affirmative Lean resolution is due to TrureTuring contributors at revision 837f9c718ae0607cf45876459311ba4677717d22.",
+      "motivation": "Theorem 1(c) bounds deterministic recognition depth uniformly in the word length when Hom and Het are finite. Question 3 asks whether the sequence of exact minimum depths eventually takes a single value.",
+      "statement": "Let $\\Sigma$ be a finite alphabet with at least two letters, and let $L\\subseteq\\Sigma^*$ be closed under scattered subwords. Assume that $\\operatorname{Hom}(L)$ and $\\operatorname{Het}(L)$ are finite. For $n\\ge 1$ let $h^{\\mathrm{rd}}_L(n)$ be the minimum deterministic decision-tree depth for identifying a word promised to lie in $L(n)=L\\cap\\Sigma^n$.\n\nIs it true that for every such $\\Sigma$ and $L$ there exist integers $N\\ge 1$ and $d\\ge 0$ such that $h^{\\mathrm{rd}}_L(n)=d$ for every $n\\ge N$?",
+      "title": "Eventual constancy of deterministic recognition depth (Hussain Question 3)"
+    },
+    "zh": {
+      "contribution": "冻结命题用可实现且最小的查询预算表达最终恒定性。TrureTuring 的证明删去可恢复的坐标，将较短切片的识别方案转移到长一位的切片，再由自然数深度在尾部单调不增推出恒定。",
+      "credit": "Shahid Hussain 在 2026 年 11 月 20 日的 arXiv:2611.27454v1 提出问题 3，并在定理 1(c) 给出统一上界。肯定解答归于固定提交 837f9c718ae0607cf45876459311ba4677717d22 的 TrureTuring 贡献者。",
+      "motivation": "定理 1(c) 在 Hom 和 Het 都有限时给出与词长无关的确定性识别深度上界。问题 3 追问精确最小深度是否在充分大的词长上恒等于一个值。",
+      "statement": "设 $\\Sigma$ 是至少含两个字母的有限字母表，$L\\subseteq\\Sigma^*$ 是对散布子词封闭的语言。假设 $\\operatorname{Hom}(L)$ 和 $\\operatorname{Het}(L)$ 都有限。对 $n\\ge 1$，记 $h^{\\mathrm{rd}}_L(n)$ 为识别一个已知属于 $L(n)=L\\cap\\Sigma^n$ 的词所需的最小确定性决策树深度。\n\n对每个这样的 $\\Sigma$ 和 $L$，是否存在整数 $N\\ge 1$ 和 $d\\ge 0$，使所有 $n\\ge N$ 都满足 $h^{\\mathrm{rd}}_L(n)=d$？",
+      "title": "确定性识别深度的最终恒定性（Hussain 问题 3）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-091735-BB09-HussainRecognitionDepthEventuallyConstant",
+  "review_scope": {
+    "boundary_cases": "Exponent zero and the dimensions of empty exponent sets are preserved. The depth is zero for an empty slice and for a singleton slice. All tail lengths are positive and include the threshold.",
+    "correspondence": {
+      "conclusion": "Each such language admits a positive threshold and a single natural depth that is achieved and is minimal at each length from that threshold onward.",
+      "correspondence": "A complete path's list length is the number of queried nodes. The recognition clauses require coverage and correctness for the length promise. The two conditions in IsLeast give attainment and the lower bound, including the zero minimum in an empty slice.",
+      "definitions": "A word in L(n) is represented by n ordered letter coordinates with a language-membership proof. A deterministic tree below the unique root edge queries these coordinates and labels each terminal by a promised word.",
+      "hypotheses": "The alphabet is finite and has at least two letters, the language is downward closed under scattered deletion, and the exact Hom and Het exponent sets are finite.",
+      "reviewer": "site-review-911McTqP1l3qoxBiLxqfQlt0Kbb7lNBobR-GnAakXeY",
+      "scope": "The whole of Question 3 is registered in its affirmative direction. Case (c) includes both C4 and C5. The neighboring membership question and the case (b) questions have separate scopes.",
+      "source_statement": "Hussain, arXiv:2611.27454v1, §6 Question 3, printed and PDF p. 19, asks whether the minimum deterministic recognition depth is eventually constant in the situation of Theorem 1(c)."
+    },
+    "dependencies": "The frozen target imports Mathlib only. The candidate uses TrureTuring's HussainRecognitionDepth.result at the fixed revision and proves equivalence of the two feasible-budget predicates before transporting the attained minimum.",
+    "domains": "Alphabets range over finite types of size at least two, languages are sets of finite lists, coordinate indices are Fin n, and exponents, depths and length thresholds are natural numbers.",
+    "nonvacuity": "Any nonempty promise admits a recognizer querying every coordinate. Binary languages consisting of repetitions of one letter satisfy case (c) and have a nonempty slice at every positive length.",
+    "preparer": "site-publication-cbb93ba8f09a0771fc52216f76780038284e0659",
+    "reviewer": "site-review-911McTqP1l3qoxBiLxqfQlt0Kbb7lNBobR-GnAakXeY",
+    "source_sha256": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774",
+    "target_digest": "c6860fdfa2f3c37ba2fd90450bc22bfbfc605e2a2db56fd55e2fd2829cf03f6d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shahid Hussain"
+    ],
+    "locator": "arXiv:2611.27454v1, §6 Question 3 (p. 19), with Theorem 1(c) (pp. 6–7). 第 19 页第 6 节问题 3，条件见第 6–7 页定理 1(c)。",
+    "path": "README.md",
+    "prior_credit": "Hussain asks Question 3 and proves a uniform bound in Theorem 1(c). TrureTuring proves eventual constancy in D5.S3.Observer.Budget.HussainRecognitionDepth.result at the cited revision.",
+    "revision": "cbb93ba8f09a0771fc52216f76780038284e0659",
+    "sha256": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774"
+  },
+  "source_digest": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774",
+  "sources": {
+    "README.md": {
+      "sha256": "c4ca99c8dc4094037964670ac74718bb20fe6be1797190aab7e874877631f774"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fintype.Card\nimport Mathlib.Data.List.OfFn\nimport Mathlib.Data.Set.Finite.Basic\nimport Mathlib.Order.Bounds.Basic\n\n/-!\nThe decision-tree definitions follow Hussain, arXiv:2611.27454v1, §2,\nand are adapted from TrureTuring (Apache-2.0), revision\n837f9c718ae0607cf45876459311ba4677717d22.\n-/\n\nuniverse u v w\n\n/-- The subtree below the unique unlabeled edge of the root. Each internal\nnode has a coordinate and a nonempty set of distinct letter branches. -/\ninductive HussainQuestionThree.Tree (Alphabet : Type u) (Query : Type v) (State : Type w)\n  | terminal (label : State)\n  | query (coordinate : Query) (letters : Set Alphabet) (present : letters.Nonempty)\n      (next : letters → Tree Alphabet Query State)\n\nopen HussainQuestionThree\n\n/-- The ordered query-answer pairs and the leaf label along a complete path. -/\ninductive HussainQuestionThree.CompletePath {Alphabet : Type u} {Query : Type v} {State : Type w} :\n    Tree Alphabet Query State → List (Query × Alphabet) → State → Prop\n  | terminal (label : State) : CompletePath (.terminal label) [] label\n  | step {coordinate : Query} {letters : Set Alphabet} {present : letters.Nonempty}\n      {next : letters → Tree Alphabet Query State} {tail : List (Query × Alphabet)}\n      {label : State} (answer : letters) (path : CompletePath (next answer) tail label) :\n      CompletePath (.query coordinate letters present next) ((coordinate, answer.val) :: tail) label\n\n/-- Compatibility requires every edge answer to agree with the input word. -/\ndef HussainQuestionThree.Compatible {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (state : State) (path : List (Query × Alphabet)) : Prop :=\n  ∀ edge ∈ path, readout edge.1 state = edge.2\n\n/-- The depth bound applies to every complete path. -/\ndef HussainQuestionThree.DepthLE {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (tree : Tree Alphabet Query State) (depth : ℕ) : Prop :=\n  ∀ ⦃path label⦄, CompletePath tree path label → path.length ≤ depth\n\n/-- Every input has a compatible complete path, and each such path identifies that input. -/\ndef HussainQuestionThree.Recognizes {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (tree : Tree Alphabet Query State) : Prop :=\n  (∀ state, ∃ path label, CompletePath tree path label ∧ Compatible readout state path) ∧\n  ∀ state path label, CompletePath tree path label → Compatible readout state path → label = state\n\n/-- All budgets are feasible when the promise is empty, giving minimum zero. -/\ndef HussainQuestionThree.FeasibleDepth {Alphabet : Type u} {Query : Type v} {State : Type w}\n    (readout : Query → State → Alphabet) (depth : ℕ) : Prop :=\n  IsEmpty State ∨ ∃ tree, DepthLE tree depth ∧ Recognizes readout tree\n\n/-- The inputs of length `n`, indexed by their query coordinates. -/\ndef HussainQuestionThree.Promise {Alphabet : Type u} (language : Set (List Alphabet)) (n : ℕ) :=\n  {word : Fin n → Alphabet // List.ofFn word ∈ language}\n\ndef HussainQuestionThree.coordinateReadout {Alphabet : Type u}\n    {language : Set (List Alphabet)} {n : ℕ} (i : Fin n) (word : Promise language n) : Alphabet :=\n  word.val i\n\ndef HussainQuestionThree.SubwordClosed {Alphabet : Type u} (language : Set (List Alphabet)) : Prop :=\n  ∀ ⦃small large⦄, List.Sublist small large → large ∈ language → small ∈ language\n\ndef HussainQuestionThree.HomExponents {Alphabet : Type u} (language : Set (List Alphabet)) : Set ℕ :=\n  {e | ∃ a b, a ≠ b ∧ (List.replicate e a ++ [b] ++ List.replicate e a) ∈ language}\n\ndef HussainQuestionThree.HetExponents {Alphabet : Type u} (language : Set (List Alphabet)) : Set ℕ :=\n  {e | ∃ a b, a ≠ b ∧ (List.replicate e a ++ List.replicate e b) ∈ language}\n\n/-- Hussain, §6 Question 3. A single depth is the attained minimum at each length on a tail. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (Alphabet : Type u) [Fintype Alphabet] (language : Set (List Alphabet)),\n    2 ≤ Fintype.card Alphabet → SubwordClosed language →\n    (HomExponents language).Finite → (HetExponents language).Finite →\n    ∃ N d : ℕ, 1 ≤ N ∧ ∀ n ≥ N,\n      IsLeast {depth | FeasibleDepth (@coordinateReadout Alphabet language n) depth} d\n",
+    "state": "preparing",
+    "target_digest": "c6860fdfa2f3c37ba2fd90450bc22bfbfc605e2a2db56fd55e2fd2829cf03f6d"
+  },
+  "target_id": "proposition"
+}
